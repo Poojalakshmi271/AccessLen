@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="description" content="AccessLens – AI-powered navigation system for visually impaired, elderly, and mobility-challenged individuals." />
+  <title>AccessLens – AI Navigation</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Orbitron:wght@400;600;700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+  <!-- ====== NAVIGATION BAR ====== -->
+  <nav class="bottom-nav" role="navigation" aria-label="App navigation">
+    <button class="nav-btn active" data-screen="home" aria-label="Home screen" onclick="showScreen('home')">
+      <span class="nav-icon">⌂</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" data-screen="detection" aria-label="Live detection screen" onclick="showScreen('detection')">
+      <span class="nav-icon">👁</span>
+      <span class="nav-label">Detect</span>
+    </button>
+    <button class="nav-btn" data-screen="navigation" aria-label="Navigation screen" onclick="showScreen('navigation')">
+      <span class="nav-icon">◎</span>
+      <span class="nav-label">Navigate</span>
+    </button>
+    <button class="nav-btn" data-screen="assistance" aria-label="Smart assistance panel" onclick="showScreen('assistance')">
+      <span class="nav-icon">⬡</span>
+      <span class="nav-label">Assist</span>
+    </button>
+    <button class="nav-btn" data-screen="settings" aria-label="Settings screen" onclick="showScreen('settings')">
+      <span class="nav-icon">⚙</span>
+      <span class="nav-label">Settings</span>
+    </button>
+  </nav>
+
+  <!-- ====== SCREEN WRAPPER ====== -->
+  <main class="screen-wrapper">
+
+    <!-- ==================== SCREEN 1: HOME ==================== -->
+    <section id="screen-home" class="screen active" aria-label="Home screen">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="logo-group">
+          <div class="logo-icon" aria-hidden="true">
+            <div class="logo-ring"></div>
+            <span class="logo-letter">A</span>
+          </div>
+          <div class="logo-text">
+            <h1 class="app-name">AccessLens</h1>
+            <p class="app-tagline">AI Navigation Assistant</p>
+          </div>
+        </div>
+        <button class="icon-btn pulse-btn" id="home-mic-btn" aria-label="Activate voice command" onclick="toggleMic()">
+          <span class="icon-symbol" aria-hidden="true">🎙</span>
+        </button>
+      </header>
+
+      <!-- Status Card -->
+      <div class="status-card" id="status-card" role="status" aria-live="polite">
+        <div class="status-dot" id="status-dot"></div>
+        <div class="status-content">
+          <span class="status-label">Current Status</span>
+          <span class="status-text" id="status-text">Safe path detected</span>
+        </div>
+        <div class="status-icon" aria-hidden="true" id="status-icon">✓</div>
+      </div>
+
+      <!-- Mode Toggle -->
+      <div class="mode-toggle-wrapper" role="group" aria-label="Navigation mode selection">
+        <span class="toggle-label">Mode</span>
+        <div class="mode-toggle">
+          <button class="mode-btn active" id="mode-indoor" onclick="setMode('indoor')" aria-pressed="true" aria-label="Indoor navigation mode">
+            <span aria-hidden="true">🏢</span> Indoor
+          </button>
+          <button class="mode-btn" id="mode-outdoor" onclick="setMode('outdoor')" aria-pressed="false" aria-label="Outdoor navigation mode">
+            <span aria-hidden="true">🌍</span> Outdoor
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Actions Grid -->
+      <div class="quick-grid">
+        <button class="quick-card" aria-label="Start live detection" onclick="showScreen('detection')">
+          <span class="quick-icon" aria-hidden="true">👁</span>
+          <span class="quick-text">Live Detect</span>
+        </button>
+        <button class="quick-card" aria-label="Open navigation map" onclick="showScreen('navigation')">
+          <span class="quick-icon" aria-hidden="true">◎</span>
+          <span class="quick-text">Navigate</span>
+        </button>
+        <button class="quick-card" aria-label="Open assistance panel" onclick="showScreen('assistance')">
+          <span class="quick-icon" aria-hidden="true">⬡</span>
+          <span class="quick-text">Assist</span>
+        </button>
+        <button class="quick-card emergency-card" aria-label="Emergency SOS" onclick="triggerSOS()">
+          <span class="quick-icon" aria-hidden="true">🆘</span>
+          <span class="quick-text">Emergency</span>
+        </button>
+      </div>
+
+      <!-- Main CTA -->
+      <button class="main-cta" id="start-nav-btn" aria-label="Start navigation" onclick="showScreen('navigation')">
+        <div class="cta-glow" aria-hidden="true"></div>
+        <span class="cta-icon" aria-hidden="true">▶</span>
+        <span class="cta-text">Start Navigation</span>
+        <span class="cta-sub">AI-Powered Safe Routing</span>
+      </button>
+
+      <!-- Voice Waveform -->
+      <div class="voice-waveform" id="home-wave" aria-hidden="true">
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div><div class="wave-bar"></div><div class="wave-bar"></div>
+        <div class="wave-bar"></div><div class="wave-bar"></div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: LIVE DETECTION ==================== -->
+    <section id="screen-detection" class="screen" aria-label="Live detection screen">
+      <!-- Camera Viewport -->
+      <div class="camera-viewport" role="img" aria-label="Live camera view showing detected obstacles">
+
+        <!-- REAL camera feed -->
+        <video id="camera-video" class="camera-video" autoplay muted playsinline aria-hidden="true"></video>
+
+        <!-- Camera-off placeholder (shown when camera is denied) -->
+        <div class="camera-off-placeholder" id="camera-off-placeholder" aria-hidden="true">
+          <div class="camera-grid" aria-hidden="true"></div>
+          <div class="cam-off-msg">
+            <span style="font-size:2.5rem">📷</span>
+            <p>Camera access denied</p>
+            <p style="font-size:0.8rem;color:#6b8aaa;">Please allow camera permission and refresh</p>
+          </div>
+        </div>
+
+        <!-- Canvas for real-time COCO-SSD bounding boxes -->
+        <canvas id="det-canvas" class="det-canvas" aria-hidden="true"></canvas>
+
+        <!-- Detection State Panel -->
+        <div class="det-state-panel" id="det-state-panel" aria-live="assertive">
+          <div class="det-state-icon" id="det-state-icon">👁</div>
+          <div class="det-state-msg" id="det-state-msg">Loading AI model…</div>
+        </div>
+
+        <!-- Scanning Instruction (shown during left/right scan) -->
+        <div class="scan-instruction" id="scan-instruction" style="display:none" role="status" aria-live="assertive">
+          <div class="scan-arrow" id="scan-arrow">◀</div>
+          <div class="scan-label" id="scan-label">Show camera LEFT</div>
+          <div class="scan-timer-bar"><div class="scan-timer-fill" id="scan-timer-fill"></div></div>
+        </div>
+
+        <!-- Top Bar -->
+        <div class="det-top-bar">
+          <span class="det-live-badge" role="status">● LIVE</span>
+          <span class="det-mode-badge">AI DETECT</span>
+          <button class="icon-btn-sm" aria-label="Go back to home" onclick="showScreen('home')">✕</button>
+        </div>
+
+        <!-- Warning Banner -->
+        <div class="warning-banner" id="warn-banner" role="alert" aria-live="assertive">
+          <span class="warn-icon" aria-hidden="true">⚠</span>
+          <span class="warn-text">Stairs Ahead – Stop!</span>
+        </div>
+
+        <!-- Direction Guidance -->
+        <div class="direction-overlay" role="status" aria-live="polite">
+          <div class="dir-arrows" aria-hidden="true">
+            <div class="dir-arrow left" id="arr-left">◀</div>
+            <div class="dir-arrow center" id="arr-center">▲</div>
+            <div class="dir-arrow right" id="arr-right">▶</div>
+          </div>
+          <div class="dir-text" id="direction-text" aria-label="Direction guidance: Move Left">Move Left</div>
+        </div>
+
+        <!-- Voice Feedback Indicator -->
+        <div class="voice-indicator" aria-label="Voice feedback active" id="voice-ind">
+          <div class="voice-pulse-ring" aria-hidden="true"></div>
+          <span class="voice-icon-large" aria-hidden="true">🔊</span>
+          <div class="live-wave" aria-hidden="true">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Object Count Badge -->
+        <div class="obj-counts" aria-label="4 objects detected" role="status">
+          <span>4 Objects Detected</span>
+        </div>
+      </div>
+
+      <!-- Detection Controls -->
+      <div class="det-controls">
+        <button class="det-ctrl-btn" aria-label="Toggle audio guidance" onclick="toggleDetAudio(this)">
+          <span aria-hidden="true">🔊</span> Audio
+        </button>
+        <button class="det-ctrl-btn active-ctrl" aria-label="Start detection" onclick="cycleDirection()">
+          <span aria-hidden="true">▶</span> Scan
+        </button>
+        <button class="det-ctrl-btn" aria-label="Switch to navigation" onclick="showScreen('navigation')">
+          <span aria-hidden="true">◎</span> Route
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: NAVIGATION ==================== -->
+    <section id="screen-navigation" class="screen" aria-label="Navigation screen">
+
+      <!-- Real Leaflet Map -->
+      <div id="leaflet-map" class="leaflet-map-wrap" aria-label="Live navigation map"></div>
+
+      <!-- Map Top Bar (floated above map) -->
+      <div class="map-top-bar">
+        <button class="icon-btn-sm" onclick="showScreen('home')" aria-label="Go back">←</button>
+        <div class="map-status" id="nav-map-status" role="status">
+          <span class="pulsing-dot" aria-hidden="true"></span>
+          <span id="nav-status-txt">Enter destination</span>
+        </div>
+        <button class="icon-btn-sm" aria-label="Reroute" id="reroute-btn" onclick="rerouteNav()" style="display:none">↺</button>
+      </div>
+
+      <!-- Route ETA bar (floated above map) -->
+      <div class="eta-bar" id="eta-bar" role="status" style="display:none">
+        <div class="eta-item">
+          <span class="eta-val" id="eta-dist">—</span>
+          <span class="eta-lbl">Distance</span>
+        </div>
+        <div class="eta-divider" aria-hidden="true"></div>
+        <div class="eta-item">
+          <span class="eta-val" id="eta-time">—</span>
+          <span class="eta-lbl">ETA</span>
+        </div>
+        <div class="eta-divider" aria-hidden="true"></div>
+        <div class="eta-item">
+          <span class="eta-val" id="eta-route">—</span>
+          <span class="eta-lbl">Route</span>
+        </div>
+      </div>
+
+      <!-- Voice Instruction Card -->
+      <div class="voice-instruction-card" id="nav-instr-card" role="status" aria-live="polite" style="display:none">
+        <div class="vi-icon-wrap" aria-hidden="true">
+          <div class="vi-wave-ring"></div>
+          <span class="vi-icon" id="nav-turn-icon">🔊</span>
+        </div>
+        <div class="vi-content">
+          <div class="vi-primary" id="nav-instruction">—</div>
+          <div class="vi-secondary" id="nav-instr-sub">Stay on safe path</div>
+        </div>
+        <button class="vi-repeat-btn" aria-label="Repeat instruction" onclick="navRepeatInstruction()">
+          <span aria-hidden="true">↺</span>
+        </button>
+      </div>
+
+      <!-- Upcoming Steps -->
+      <div class="upcoming-steps" id="nav-steps-panel" style="display:none">
+        <h2 class="section-title">Upcoming Steps</h2>
+        <ul class="steps-list" id="nav-steps-list" aria-label="Navigation steps" role="list"></ul>
+      </div>
+
+    </section>
+
+
+
+
+    <!-- ==================== SCREEN 4: ASSISTANCE PANEL ==================== -->
+    <section id="screen-assistance" class="screen" aria-label="Smart assistance panel">
+      <header class="screen-header">
+        <h1 class="screen-title">Smart Assist</h1>
+        <div class="scan-badge" role="status">
+          <span class="scan-dot" aria-hidden="true"></span> Scanning
+        </div>
+      </header>
+
+      <!-- Safe Path Card -->
+      <div class="safe-path-card" role="status" aria-label="Recommended safe direction: Move Left">
+        <div class="sp-label">Recommended Path</div>
+        <div class="sp-directions">
+          <div class="sp-dir inactive" aria-label="Move left (recommended)">
+            <div class="sp-arrow left-arrow">◀</div>
+            <span>Left</span>
+          </div>
+          <div class="sp-dir active-dir" aria-label="Move forward">
+            <div class="sp-arrow up-arrow">▲</div>
+            <span>Forward</span>
+          </div>
+          <div class="sp-dir inactive" aria-label="Move right">
+            <div class="sp-arrow right-arrow">▶</div>
+            <span>Right</span>
+          </div>
+        </div>
+        <div class="sp-confidence">
+          <span class="sp-conf-label">AI Confidence</span>
+          <div class="sp-conf-bar" role="progressbar" aria-valuenow="92" aria-valuemin="0" aria-valuemax="100">
+            <div class="sp-conf-fill" style="width:92%"></div>
+          </div>
+          <span class="sp-conf-pct">92%</span>
+        </div>
+      </div>
+
+      <!-- Detected Objects List -->
+      <div class="detected-section">
+        <h2 class="section-title">Detected Objects</h2>
+        <ul class="objects-list" aria-label="List of detected objects and risk levels" role="list">
+          <li class="obj-card risk-high" role="listitem">
+            <div class="obj-info">
+              <span class="obj-icon" aria-hidden="true">🪜</span>
+              <div class="obj-details">
+                <span class="obj-name">Stairs</span>
+                <span class="obj-dist">2.1m ahead</span>
+              </div>
+            </div>
+            <div class="obj-risk">
+              <span class="risk-badge high" aria-label="High risk">High</span>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar risk-red" style="width:85%"></div>
+              </div>
+            </div>
+          </li>
+          <li class="obj-card risk-medium" role="listitem">
+            <div class="obj-info">
+              <span class="obj-icon" aria-hidden="true">🚶</span>
+              <div class="obj-details">
+                <span class="obj-name">Person</span>
+                <span class="obj-dist">1.5m – moving</span>
+              </div>
+            </div>
+            <div class="obj-risk">
+              <span class="risk-badge medium" aria-label="Medium risk">Medium</span>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar risk-yellow" style="width:55%"></div>
+              </div>
+            </div>
+          </li>
+          <li class="obj-card risk-low" role="listitem">
+            <div class="obj-info">
+              <span class="obj-icon" aria-hidden="true">🪑</span>
+              <div class="obj-details">
+                <span class="obj-name">Chair</span>
+                <span class="obj-dist">3.8m – stationary</span>
+              </div>
+            </div>
+            <div class="obj-risk">
+              <span class="risk-badge low" aria-label="Low risk">Low</span>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar risk-green" style="width:28%"></div>
+              </div>
+            </div>
+          </li>
+          <li class="obj-card risk-high" role="listitem">
+            <div class="obj-info">
+              <span class="obj-icon" aria-hidden="true">🚗</span>
+              <div class="obj-details">
+                <span class="obj-name">Vehicle</span>
+                <span class="obj-dist">5.0m – moving fast</span>
+              </div>
+            </div>
+            <div class="obj-risk">
+              <span class="risk-badge high" aria-label="High risk">High</span>
+              <div class="risk-bar-wrap">
+                <div class="risk-bar risk-red" style="width:90%"></div>
+              </div>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Danger Priority Summary -->
+      <div class="danger-summary">
+        <h2 class="section-title">Danger Priority</h2>
+        <div class="priority-grid">
+          <div class="priority-card p-high" role="status" aria-label="2 high risk objects">
+            <span class="p-num">2</span>
+            <span class="p-label">High Risk</span>
+          </div>
+          <div class="priority-card p-medium" role="status" aria-label="1 medium risk object">
+            <span class="p-num">1</span>
+            <span class="p-label">Medium</span>
+          </div>
+          <div class="priority-card p-low" role="status" aria-label="1 low risk object">
+            <span class="p-num">1</span>
+            <span class="p-label">Low Risk</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: SETTINGS ==================== -->
+    <section id="screen-settings" class="screen" aria-label="Settings screen">
+      <header class="screen-header">
+        <h1 class="screen-title">Settings</h1>
+        <span class="section-subtitle">Customize AccessLens</span>
+      </header>
+
+      <!-- Voice Settings -->
+      <div class="settings-group">
+        <h2 class="settings-group-title">
+          <span aria-hidden="true">🔊</span> Voice & Audio
+        </h2>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Voice Guidance</span>
+            <span class="setting-desc">Enable spoken navigation</span>
+          </div>
+          <label class="toggle-switch" aria-label="Toggle voice guidance">
+            <input type="checkbox" checked onchange="handleToggle(this,'voice')" aria-label="Voice guidance toggle" />
+            <span class="slider-pill"></span>
+          </label>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Voice Speed</span>
+            <span class="setting-desc">Adjust speaking pace</span>
+          </div>
+          <div class="speed-control">
+            <button class="spd-btn" aria-label="Decrease voice speed" onclick="changeSpeed(-1)">−</button>
+            <span class="spd-val" id="spd-display" aria-live="polite">Normal</span>
+            <button class="spd-btn" aria-label="Increase voice speed" onclick="changeSpeed(1)">+</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Alert Sounds</span>
+            <span class="setting-desc">Beeps for obstacles</span>
+          </div>
+          <label class="toggle-switch" aria-label="Toggle alert sounds">
+            <input type="checkbox" checked onchange="handleToggle(this,'alerts')" aria-label="Alert sounds toggle" />
+            <span class="slider-pill"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Detection Settings -->
+      <div class="settings-group">
+        <h2 class="settings-group-title">
+          <span aria-hidden="true">👁</span> Detection
+        </h2>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Sensitivity</span>
+            <span class="setting-desc" id="sensitivity-desc">Medium – balanced alerts</span>
+          </div>
+          <div class="sensitivity-slider-wrap">
+            <input type="range" min="1" max="3" value="2" class="sens-slider" aria-label="Detection sensitivity" oninput="changeSensitivity(this.value)" />
+          </div>
+        </div>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Haptic Feedback</span>
+            <span class="setting-desc">Vibrate on detection</span>
+          </div>
+          <label class="toggle-switch" aria-label="Toggle haptic feedback">
+            <input type="checkbox" checked onchange="handleToggle(this,'haptic')" aria-label="Haptic feedback toggle" />
+            <span class="slider-pill"></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Language -->
+      <div class="settings-group">
+        <h2 class="settings-group-title">
+          <span aria-hidden="true">🌐</span> Language
+        </h2>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Language</span>
+            <span class="setting-desc">Choose display language</span>
+          </div>
+          <select class="lang-select" aria-label="Select language" onchange="changeLang(this.value)">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+            <option value="hi">हिन्दी</option>
+            <option value="ta">தமிழ்</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Emergency Contact -->
+      <div class="settings-group emergency-group">
+        <h2 class="settings-group-title">
+          <span aria-hidden="true">🆘</span> Emergency
+        </h2>
+        <div class="setting-row">
+          <div class="setting-info">
+            <span class="setting-name">Emergency Contact</span>
+            <span class="setting-desc" id="emergency-contact-name">Not set</span>
+          </div>
+          <button class="edit-btn" aria-label="Edit emergency contact" onclick="editContact()">Edit</button>
+        </div>
+        <button class="emergency-btn full-width-btn" aria-label="Press to trigger emergency SOS" onclick="triggerSOS()">
+          <span aria-hidden="true">📞</span> Emergency SOS
+        </button>
+      </div>
+
+      <!-- App Info -->
+      <div class="app-info-card">
+        <span class="app-info-logo" aria-hidden="true">A</span>
+        <div>
+          <div class="app-info-name">AccessLens v1.0</div>
+          <div class="app-info-sub">AI-Powered Accessibility Navigation</div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ====== GLOBAL OVERLAYS ====== -->
+  <!-- SOS Overlay -->
+  <div class="sos-overlay" id="sos-overlay" role="alertdialog" aria-modal="true" aria-label="Emergency SOS activated" hidden>
+    <div class="sos-card">
+      <div class="sos-pulse-ring" aria-hidden="true"></div>
+      <div class="sos-icon" aria-hidden="true">🆘</div>
+      <h2 class="sos-title">EMERGENCY SOS</h2>
+      <p class="sos-text">Contacting emergency services and your emergency contact…</p>
+      <div class="sos-countdown" id="sos-countdown" aria-live="assertive">5</div>
+      <button class="sos-cancel-btn" onclick="cancelSOS()" aria-label="Cancel SOS">Cancel</button>
+    </div>
+  </div>
+
+  <!-- Mic Overlay -->
+  <div class="mic-overlay" id="mic-overlay" role="dialog" aria-modal="true" aria-label="Listening for voice command" hidden>
+    <div class="mic-card">
+      <div class="mic-big-pulse" aria-hidden="true">
+        <div class="pulse-ripple r1" aria-hidden="true"></div>
+        <div class="pulse-ripple r2" aria-hidden="true"></div>
+        <div class="pulse-ripple r3" aria-hidden="true"></div>
+        <span class="mic-big-icon" aria-hidden="true">🎙</span>
+      </div>
+      <p class="mic-listening-text" id="mic-status-text">Listening…</p>
+      <p class="mic-transcript" id="mic-transcript"></p>
+      <p class="mic-hint">Commands: <em>"Start navigation"</em> · <em>"Open detection"</em> · <em>"Go home"</em> · <em>"Open settings"</em> · <em>"Emergency SOS"</em> · <em>"What's ahead"</em></p>
+      <button class="mic-cancel" onclick="closeMic()" aria-label="Cancel voice input">✕ Cancel</button>
+    </div>
+  </div>
+
+  <!-- Destination Input Modal -->
+  <div class="dest-modal" id="dest-modal" role="dialog" aria-modal="true" aria-label="Enter navigation destination" hidden>
+    <div class="dest-card">
+      <div class="dest-header">
+        <span class="dest-logo">◎</span>
+        <h2 class="dest-title">Where to?</h2>
+        <p class="dest-sub">Enter your destination to begin navigation</p>
+      </div>
+      <div class="dest-input-wrap">
+        <span class="dest-input-icon">📍</span>
+        <input
+          type="text"
+          id="dest-input"
+          class="dest-input"
+          placeholder="Search destination (e.g. Chennai Central)"
+          aria-label="Destination search"
+          autocomplete="off"
+        />
+      </div>
+      <div class="dest-suggestions" id="dest-suggestions"></div>
+      <div class="dest-actions">
+        <button class="dest-btn-primary" id="dest-go-btn" onclick="startNavFromModal()" aria-label="Start navigation">
+          <span>▶</span> Start Navigation
+        </button>
+        <button class="dest-btn-secondary" onclick="closeDestModal()" aria-label="Cancel">✕ Cancel</button>
+      </div>
+      <p class="dest-note">Uses your current GPS location as starting point</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-hidden="true"></div>
+
+  <!-- TensorFlow.js + COCO-SSD for real object detection -->
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@4.17.0/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js"></script>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
