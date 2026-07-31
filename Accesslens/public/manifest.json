@@ -1,0 +1,54 @@
+{
+  "name": "AccessLens – AI Navigation",
+  "short_name": "AccessLens",
+  "description": "AI-powered navigation assistant for visually impaired, elderly, and mobility-challenged individuals.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#080e1a",
+  "theme_color": "#00d4ff",
+  "categories": ["accessibility", "navigation", "utilities"],
+  "lang": "en",
+  "dir": "ltr",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='48' fill='%23080e1a'/%3E%3Ccircle cx='96' cy='96' r='70' fill='none' stroke='%2300d4ff' stroke-width='6'/%3E%3Ctext x='96' y='120' font-family='Arial' font-size='90' font-weight='900' fill='url(%23g)' text-anchor='middle'%3EA%3C/text%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300d4ff'/%3E%3Cstop offset='1' stop-color='%2300ff88'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "maskable any"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%23080e1a'/%3E%3Ccircle cx='256' cy='256' r='180' fill='none' stroke='%2300d4ff' stroke-width='12'/%3E%3Ctext x='256' y='320' font-family='Arial' font-size='240' font-weight='900' fill='url(%23g)' text-anchor='middle'%3EA%3C/text%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%2300d4ff'/%3E%3Cstop offset='1' stop-color='%2300ff88'/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Live Detection",
+      "short_name": "Detect",
+      "description": "Open AI obstacle detection",
+      "url": "/?screen=detection",
+      "icons": [{ "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ctext y='72' font-size='72'%3E👁%3C/text%3E%3C/svg%3E", "sizes": "96x96" }]
+    },
+    {
+      "name": "Navigate",
+      "short_name": "Navigate",
+      "description": "Open navigation map",
+      "url": "/?screen=navigation",
+      "icons": [{ "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ctext y='72' font-size='72'%3E🗺%3C/text%3E%3C/svg%3E", "sizes": "96x96" }]
+    },
+    {
+      "name": "Emergency SOS",
+      "short_name": "SOS",
+      "description": "Trigger emergency SOS",
+      "url": "/?sos=1",
+      "icons": [{ "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Ctext y='72' font-size='72'%3E🆘%3C/text%3E%3C/svg%3E", "sizes": "96x96" }]
+    }
+  ],
+  "screenshots": [],
+  "prefer_related_applications": false,
+  "related_applications": []
+}
